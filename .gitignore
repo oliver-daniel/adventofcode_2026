@@ -1,4 +1,4 @@
-in/
-!in/*test*
+in/*
+!in/*.test.txt
 
 **/__pycache__

@@ -4,17 +4,18 @@ from operator import mul, itemgetter
 from functools import reduce
 
 N = read(1).splitlines()
-c = Counter(map(int, N))
+c = Counter(map(int, N)).most_common()
 
 def p1():
-    top_3 = map(itemgetter(0), c.most_common(3))
+    top_3 = map(itemgetter(0), c[:3])
     return reduce(mul, top_3)
 
 def p2():
-    all_ = sorted(c.items(), key=itemgetter(1), reverse=True)
-    bottom_3 = map(itemgetter(0), all_[-3:])
+    bottom_3 = map(itemgetter(0), c[-3:])
     return reduce(mul, bottom_3)
 
 if __name__ == '__main__':
+    print('--- Day 1 Part 1 ---')
     print(r1 := p1())
+    print('\n--- Day 1 Part 2 ---')
     print(p2())
