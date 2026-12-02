@@ -1,0 +1,4 @@
+in/
+!in/*test*
+
+**/__pycache__
