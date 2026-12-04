@@ -90,9 +90,6 @@ def p2():
             if len(candidate_edges) < 2:
                 continue
 
-            flat_nodes = it.chain.from_iterable(candidate_edges)
-            node_map = set(map(attrgetter("tup"), flat_nodes))
-
             for ul, ur in candidate_edges:
                 rot_clockwise = (dx, -dy)
                 hyp_dy, hyp_dx = rot_clockwise
