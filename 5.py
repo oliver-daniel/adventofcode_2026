@@ -3,8 +3,8 @@ from enum import Enum, auto
 from dataclasses import dataclass
 import re
 import itertools as it
-from functools import reduce
-import sys
+from functools import reduce, lru_cache
+from typing import Literal
 
 N = files.read(5).split()
 
@@ -29,6 +29,9 @@ class Button:
 
     def __repr__(self):
         return self._repr
+
+    def __hash__(self):
+        return hash((self.op, tuple(self.args)))
 
 
 PARSE_RE = re.compile(r"\[(?P<l>\d+)?(?P<op>[a-z*/\->]+)?(?P<r>\d+)?\]")
@@ -91,6 +94,7 @@ def p1():
     return sum(seen)
 
 
+@lru_cache(maxsize=2**24)
 def special_execute(stack, button):
     result = execute(stack, button)
 
@@ -99,30 +103,34 @@ def special_execute(stack, button):
     return stack
 
 
-def _execute_in_thread(comb):
-    result = int(reduce(special_execute, comb, "0"))
-    # debug(result, "".join(map(repr, comb)))
-    print(result, "".join(map(repr, comb)), file=sys.stderr, flush=True)  # flush!
-    return result
-
-
 def p2():
-    from concurrent.futures import ProcessPoolExecutor, as_completed
+    seen = {"0"}
+    queue: list[tuple[str, Button | Literal["__init__"]]] = [("0", "__init__")]
 
-    seen = set()
+    while queue:
+        debug(len(queue))
+        stack, op = queue.pop()
 
-    __magic_safety_max =10
+        result = str(int(special_execute(stack, op) if op != "__init__" else stack))
+        seen.add(result)
 
-    with ProcessPoolExecutor(max_workers=4) as executor:
-        futures = []
-        for r in range(__magic_safety_max):
-            for comb in it.product(BTNS, repeat=r):
-                futures.append(executor.submit(_execute_in_thread, comb))
+        buttons_to_add = []
+        for btn in BTNS:
+            hyp_res = str(int(special_execute(result, btn)))
+            if hyp_res == result:
+                debug("skipping; unchanged", hyp_res)
+                continue
+            elif hyp_res in seen:
+                debug("skipping; seen", hyp_res)
+                continue
 
-        for f in as_completed(futures, timeout=5):
-            seen.add(int(f.result()))
+            buttons_to_add.append((result, btn))
 
-    return sum(seen)
+        debug(f"adding {len(buttons_to_add)} to queue")
+        queue.extend(buttons_to_add)
+
+    debug(special_execute.cache_info())
+    return sum(map(int, seen))
 
 
 if __name__ == "__main__":
