@@ -77,8 +77,7 @@ def _pp(G):
 def p1():
     curr = [list(ln) for ln in N]
     for _round in it.count():
-        # if _round == 3:
-        #     break
+        change_made = False
         for i, j in it.product(range(H), range(W)):
             value = curr[i][j]
             if value != ".":
@@ -118,9 +117,9 @@ def p1():
             # new_tile = next(k for k, v in LOOKUP.items() if neighbors >= v)
             debug(f"{(i, j)} can deduce! {neighbors=} --> {new_tile}")
             curr[i][j] = new_tile
-            break
+            change_made = True
 
-        else:
+        if not change_made:
             # if no changes made, we're done
             debug(_pp(curr))
             return score(curr)
