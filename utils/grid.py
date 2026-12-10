@@ -1,7 +1,9 @@
 import itertools as it
 
 
-def neighbors(G, i, j, include_coords=False, include_deltas=False) -> list[list]:
+def neighbors(
+    G, i, j, include_coords=False, include_deltas=False, include_diagonals=True
+) -> list[list]:
     h = len(G)
     w = len(G[0])
     ret = []
@@ -11,6 +13,8 @@ def neighbors(G, i, j, include_coords=False, include_deltas=False) -> list[list]
         elif not 0 <= (i2 := i + di) < h:
             continue
         elif not 0 <= (j2 := j + dj) < w:
+            continue
+        elif not include_diagonals and abs(di) == abs(dj) == 1:
             continue
 
         value = [G[i2][j2]]
